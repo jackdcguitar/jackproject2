@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartaccess.mapper.AuditMapper">
+
+    <resultMap id="BaseResultMap" type="com.smartaccess.model.mysql.AuditUserAction">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="action_type" property="actionType"/>
+        <result column="resource" property="resource"/>
+        <result column="ip_address" property="ipAddress"/>
+        <result column="details" property="details"/>
+        <result column="action_time" property="actionTime"/>
+    </resultMap>
+
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT * FROM audit_user_actions WHERE id = #{id}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM audit_user_actions
+        WHERE user_id = #{userId}
+        ORDER BY action_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="selectByTimeRange" resultMap="BaseResultMap">
+        SELECT * FROM audit_user_actions
+        WHERE action_time BETWEEN #{from} AND #{to}
+        ORDER BY action_time DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*) FROM audit_user_actions
+    </select>
+
+    <insert id="insert">
+        INSERT INTO audit_user_actions (user_id, action_type, resource, ip_address, details, action_time)
+        VALUES (#{userId}, #{actionType}, #{resource}, #{ipAddress}, #{details}, #{actionTime})
+    </insert>
+
+</mapper>

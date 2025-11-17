@@ -1,0 +1,8 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: smart-access
+  labels:
+    name: smart-access
+    environment: development
+    app: smart-access-control

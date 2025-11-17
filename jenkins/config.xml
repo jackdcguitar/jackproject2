@@ -1,0 +1,236 @@
+<?xml version='1.1' encoding='UTF-8'?>
+<hudson>
+  <disabledAdministrativeMonitors/>
+  <version>2.426.1</version>
+  <installStateName>RUNNING</installStateName>
+  <numExecutors>4</numExecutors>
+  <mode>NORMAL</mode>
+  <useSecurity>true</useSecurity>
+
+  <!-- 授權策略：基於項目的矩陣授權 -->
+  <authorizationStrategy class="hudson.security.ProjectMatrixAuthorizationStrategy">
+    <permission>hudson.model.Computer.Build:authenticated</permission>
+    <permission>hudson.model.Computer.Configure:authenticated</permission>
+    <permission>hudson.model.Computer.Connect:authenticated</permission>
+    <permission>hudson.model.Computer.Create:authenticated</permission>
+    <permission>hudson.model.Computer.Delete:authenticated</permission>
+    <permission>hudson.model.Computer.Disconnect:authenticated</permission>
+    <permission>hudson.model.Hudson.Administer:admin</permission>
+    <permission>hudson.model.Hudson.ConfigureUpdateCenter:admin</permission>
+    <permission>hudson.model.Hudson.Read:authenticated</permission>
+    <permission>hudson.model.Hudson.RunScripts:admin</permission>
+    <permission>hudson.model.Hudson.UploadPlugins:admin</permission>
+    <permission>hudson.model.Item.Build:authenticated</permission>
+    <permission>hudson.model.Item.Cancel:authenticated</permission>
+    <permission>hudson.model.Item.Configure:authenticated</permission>
+    <permission>hudson.model.Item.Create:authenticated</permission>
+    <permission>hudson.model.Item.Delete:authenticated</permission>
+    <permission>hudson.model.Item.Discover:authenticated</permission>
+    <permission>hudson.model.Item.Move:authenticated</permission>
+    <permission>hudson.model.Item.Read:authenticated</permission>
+    <permission>hudson.model.Item.Workspace:authenticated</permission>
+    <permission>hudson.model.Run.Delete:authenticated</permission>
+    <permission>hudson.model.Run.Replay:authenticated</permission>
+    <permission>hudson.model.Run.Update:authenticated</permission>
+    <permission>hudson.model.View.Configure:authenticated</permission>
+    <permission>hudson.model.View.Create:authenticated</permission>
+    <permission>hudson.model.View.Delete:authenticated</permission>
+    <permission>hudson.model.View.Read:authenticated</permission>
+  </authorizationStrategy>
+
+  <!-- 安全域：Jenkins 自有用戶數據庫 -->
+  <securityRealm class="hudson.security.HudsonPrivateSecurityRealm">
+    <disableSignup>true</disableSignup>
+    <enableCaptcha>false</enableCaptcha>
+  </securityRealm>
+
+  <!-- 禁止匿名訪問 -->
+  <disableRememberMe>false</disableRememberMe>
+
+  <!-- 項目命名策略 -->
+  <projectNamingStrategy class="jenkins.model.ProjectNamingStrategy$DefaultProjectNamingStrategy"/>
+
+  <!-- 工作空間清理器 -->
+  <workspaceDir>${JENKINS_HOME}/workspace/${ITEM_FULL_NAME}</workspaceDir>
+  <buildsDir>${ITEM_ROOTDIR}/builds</buildsDir>
+
+  <!-- 系統消息 -->
+  <systemMessage><![CDATA[
+    <h2>Smart Access Control System - CI/CD Platform</h2>
+    <p>歡迎使用 Jenkins 持續集成/持續部署平台</p>
+    <ul>
+      <li>請確保遵循團隊的代碼規範</li>
+      <li>提交前請在本地運行測試</li>
+      <li>生產環境部署需要審批</li>
+    </ul>
+  ]]></systemMessage>
+
+  <!-- Jenkins 位置配置 -->
+  <jenkinsUrl>http://jenkins.example.com:8080/</jenkinsUrl>
+  <adminEmail>jenkins-admin@example.com</adminEmail>
+
+  <!-- 標記格式器：允許原始 HTML -->
+  <markupFormatter class="hudson.markup.RawHtmlMarkupFormatter" plugin="antisamy-markup-formatter@162.v0e6ec0fcfcf6">
+    <disableSyntaxHighlighting>false</disableSyntaxHighlighting>
+  </markupFormatter>
+
+  <!-- Jenkins 位置配置 -->
+  <jdks>
+    <jdk>
+      <name>JDK-17</name>
+      <home>/usr/lib/jvm/java-17-openjdk</home>
+      <properties/>
+    </jdk>
+  </jdks>
+
+  <!-- 視圖配置 -->
+  <views>
+    <hudson.model.AllView>
+      <owner class="hudson" reference="../../.."/>
+      <name>all</name>
+      <filterExecutors>false</filterExecutors>
+      <filterQueue>false</filterQueue>
+      <properties class="hudson.model.View$PropertyList"/>
+    </hudson.model.AllView>
+
+    <!-- Smart Access 項目視圖 -->
+    <listView>
+      <owner class="hudson" reference="../../.."/>
+      <name>Smart Access</name>
+      <filterExecutors>false</filterExecutors>
+      <filterQueue>false</filterQueue>
+      <properties class="hudson.model.View$PropertyList"/>
+      <jobNames>
+        <comparator class="hudson.util.CaseInsensitiveComparator"/>
+      </jobNames>
+      <jobFilters/>
+      <columns>
+        <hudson.views.StatusColumn/>
+        <hudson.views.WeatherColumn/>
+        <hudson.views.JobColumn/>
+        <hudson.views.LastSuccessColumn/>
+        <hudson.views.LastFailureColumn/>
+        <hudson.views.LastDurationColumn/>
+        <hudson.views.BuildButtonColumn/>
+      </columns>
+      <recurse>false</recurse>
+    </listView>
+  </views>
+
+  <primaryView>all</primaryView>
+
+  <!-- 靜默期配置 -->
+  <quietPeriod>5</quietPeriod>
+
+  <!-- SCM 檢出重試次數 -->
+  <scmCheckoutRetryCount>3</scmCheckoutRetryCount>
+
+  <!-- 標籤 -->
+  <label>master</label>
+
+  <!-- 節點監控 -->
+  <nodeMonitors>
+    <hudson.node_monitors.ArchitectureMonitor>
+      <ignoredJvms/>
+    </hudson.node_monitors.ArchitectureMonitor>
+    <hudson.node_monitors.ClockMonitor>
+      <threshold>5000</threshold>
+    </hudson.node_monitors.ClockMonitor>
+    <hudson.node_monitors.DiskSpaceMonitor>
+      <freeSpaceThreshold>1GB</freeSpaceThreshold>
+      <freeSpaceWarningThreshold>2GB</freeSpaceWarningThreshold>
+    </hudson.node_monitors.DiskSpaceMonitor>
+    <hudson.node_monitors.SwapSpaceMonitor>
+      <freeSpaceThreshold>100MB</freeSpaceThreshold>
+      <freeSpaceWarningThreshold>200MB</freeSpaceWarningThreshold>
+    </hudson.node_monitors.SwapSpaceMonitor>
+    <hudson.node_monitors.TemporarySpaceMonitor>
+      <freeSpaceThreshold>1GB</freeSpaceThreshold>
+      <freeSpaceWarningThreshold>2GB</freeSpaceWarningThreshold>
+    </hudson.node_monitors.TemporarySpaceMonitor>
+    <hudson.node_monitors.ResponseTimeMonitor>
+      <threshold>5000</threshold>
+    </hudson.node_monitors.ResponseTimeMonitor>
+  </nodeMonitors>
+
+  <!-- 全局節點屬性 -->
+  <globalNodeProperties>
+    <hudson.slaves.EnvironmentVariablesNodeProperty>
+      <envVars serialization="custom">
+        <unserializable-parents/>
+        <tree-map>
+          <default>
+            <comparator class="hudson.util.CaseInsensitiveComparator"/>
+          </default>
+          <int>5</int>
+          <string>JAVA_HOME</string>
+          <string>/usr/lib/jvm/java-17-openjdk</string>
+          <string>M2_HOME</string>
+          <string>/opt/maven</string>
+          <string>MAVEN_OPTS</string>
+          <string>-Xmx2048m -Xms1024m</string>
+          <string>DOCKER_HOST</string>
+          <string>unix:///var/run/docker.sock</string>
+          <string>PATH</string>
+          <string>$PATH:/usr/local/bin:$JAVA_HOME/bin:$M2_HOME/bin</string>
+        </tree-map>
+      </envVars>
+    </hudson.slaves.EnvironmentVariablesNodeProperty>
+  </globalNodeProperties>
+
+  <!-- 使用代理 -->
+  <noUsageStatistics>true</noUsageStatistics>
+
+  <!-- 雲配置 -->
+  <clouds/>
+
+  <!-- 簡單主題插件配置 -->
+  <org.codefirst.SimpleThemeDecorator plugin="simple-theme-plugin@0.7">
+    <cssUrl></cssUrl>
+    <jsUrl></jsUrl>
+  </org.codefirst.SimpleThemeDecorator>
+
+  <!-- 安全設置 -->
+  <crumbIssuer class="hudson.security.csrf.DefaultCrumbIssuer">
+    <excludeClientIPFromCrumb>false</excludeClientIPFromCrumb>
+  </crumbIssuer>
+
+  <!-- 防止 CSRF 攻擊 -->
+  <csrf>
+    <issuer class="hudson.security.csrf.DefaultCrumbIssuer">
+      <excludeClientIPFromCrumb>false</excludeClientIPFromCrumb>
+    </issuer>
+  </csrf>
+
+  <!-- 代理配置 -->
+  <slaveAgentPort>50000</slaveAgentPort>
+  <disabledAgentProtocols>
+    <string>JNLP-connect</string>
+    <string>JNLP2-connect</string>
+    <string>JNLP3-connect</string>
+    <string>CLI-connect</string>
+  </disabledAgentProtocols>
+  <enabledAgentProtocols>
+    <string>JNLP4-connect</string>
+    <string>Ping</string>
+  </enabledAgentProtocols>
+
+  <!-- 更新中心 -->
+  <updateCenter class="hudson.model.UpdateCenter">
+    <sites>
+      <hudson.model.UpdateSite>
+        <id>default</id>
+        <url>https://updates.jenkins.io/update-center.json</url>
+      </hudson.model.UpdateSite>
+    </sites>
+  </updateCenter>
+
+  <!-- 清理策略 -->
+  <logRotator>
+    <daysToKeep>30</daysToKeep>
+    <numToKeep>100</numToKeep>
+    <artifactDaysToKeep>7</artifactDaysToKeep>
+    <artifactNumToKeep>10</artifactNumToKeep>
+  </logRotator>
+
+</hudson>

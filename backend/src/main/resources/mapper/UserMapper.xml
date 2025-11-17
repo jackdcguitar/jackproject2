@@ -1,0 +1,160 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartaccess.mapper.UserMapper">
+
+    <!-- Result Map -->
+    <resultMap id="BaseResultMap" type="com.smartaccess.model.mysql.User">
+        <id column="id" property="id"/>
+        <result column="username" property="username"/>
+        <result column="email" property="email"/>
+        <result column="password_hash" property="passwordHash"/>
+        <result column="phone" property="phone"/>
+        <result column="full_name" property="fullName"/>
+        <result column="enabled" property="enabled"/>
+        <result column="account_non_locked" property="accountNonLocked"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="updated_at" property="updatedAt"/>
+        <result column="created_by" property="createdBy"/>
+        <result column="updated_by" property="updatedBy"/>
+    </resultMap>
+
+    <!-- Result Map with Roles -->
+    <resultMap id="UserWithRolesResultMap" type="com.smartaccess.model.mysql.User" extends="BaseResultMap">
+        <collection property="roles" ofType="com.smartaccess.model.mysql.Role">
+            <id column="role_id" property="id"/>
+            <result column="role_name" property="roleName"/>
+            <result column="role_description" property="description"/>
+        </collection>
+    </resultMap>
+
+    <!-- Result Map with Roles and Permissions -->
+    <resultMap id="UserWithRolesAndPermissionsResultMap" type="com.smartaccess.model.mysql.User" extends="BaseResultMap">
+        <collection property="roles" ofType="com.smartaccess.model.mysql.Role">
+            <id column="role_id" property="id"/>
+            <result column="role_name" property="roleName"/>
+            <result column="role_description" property="description"/>
+            <collection property="permissions" ofType="com.smartaccess.model.mysql.Permission">
+                <id column="perm_id" property="id"/>
+                <result column="permission_code" property="permissionCode"/>
+                <result column="resource" property="resource"/>
+                <result column="action" property="action"/>
+            </collection>
+        </collection>
+    </resultMap>
+
+    <!-- SQL Fragments -->
+    <sql id="Base_Column_List">
+        id, username, email, password_hash, phone, full_name,
+        enabled, account_non_locked, created_at, updated_at, created_by, updated_by
+    </sql>
+
+    <!-- Select by ID -->
+    <select id="selectById" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM users
+        WHERE id = #{id}
+    </select>
+
+    <!-- Select by Username (with Roles and Permissions) -->
+    <select id="selectByUsername" resultMap="UserWithRolesAndPermissionsResultMap">
+        SELECT
+            u.id, u.username, u.email, u.password_hash, u.phone, u.full_name,
+            u.enabled, u.account_non_locked, u.created_at, u.updated_at,
+            u.created_by, u.updated_by,
+            r.id as role_id, r.role_name, r.description as role_description,
+            p.id as perm_id, p.permission_code, p.resource, p.action
+        FROM users u
+        LEFT JOIN user_roles ur ON u.id = ur.user_id
+        LEFT JOIN roles r ON ur.role_id = r.id
+        LEFT JOIN role_permissions rp ON r.id = rp.role_id
+        LEFT JOIN permissions p ON rp.permission_id = p.id
+        WHERE u.username = #{username}
+    </select>
+
+    <!-- Select by Email -->
+    <select id="selectByEmail" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM users
+        WHERE email = #{email}
+    </select>
+
+    <!-- Select by IDs (Batch) -->
+    <select id="selectByIds" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM users
+        WHERE id IN
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </select>
+
+    <!-- Select All (Pagination) -->
+    <select id="selectAll" resultMap="BaseResultMap">
+        SELECT <include refid="Base_Column_List"/>
+        FROM users
+        ORDER BY created_at DESC
+        LIMIT #{offset}, #{limit}
+    </select>
+
+    <!-- Count All -->
+    <select id="countAll" resultType="long">
+        SELECT COUNT(*)
+        FROM users
+    </select>
+
+    <!-- Insert -->
+    <insert id="insert" useGeneratedKeys="true" keyProperty="id">
+        INSERT INTO users (
+            username, email, password_hash, phone, full_name,
+            enabled, account_non_locked, created_at, updated_at, created_by, updated_by
+        ) VALUES (
+            #{username}, #{email}, #{passwordHash}, #{phone}, #{fullName},
+            #{enabled}, #{accountNonLocked}, #{createdAt}, #{updatedAt}, #{createdBy}, #{updatedBy}
+        )
+    </insert>
+
+    <!-- Update by ID -->
+    <update id="updateById">
+        UPDATE users
+        <set>
+            <if test="email != null">email = #{email},</if>
+            <if test="phone != null">phone = #{phone},</if>
+            <if test="fullName != null">full_name = #{fullName},</if>
+            <if test="enabled != null">enabled = #{enabled},</if>
+            <if test="accountNonLocked != null">account_non_locked = #{accountNonLocked},</if>
+            <if test="updatedBy != null">updated_by = #{updatedBy},</if>
+            updated_at = NOW()
+        </set>
+        WHERE id = #{id}
+    </update>
+
+    <!-- Delete by ID (Soft Delete) -->
+    <update id="deleteById">
+        UPDATE users
+        SET enabled = false, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- Lock User -->
+    <update id="lockUser">
+        UPDATE users
+        SET account_non_locked = false, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- Unlock User -->
+    <update id="unlockUser">
+        UPDATE users
+        SET account_non_locked = true, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+    <!-- Update Password -->
+    <update id="updatePassword">
+        UPDATE users
+        SET password_hash = #{passwordHash}, updated_at = NOW()
+        WHERE id = #{id}
+    </update>
+
+</mapper>

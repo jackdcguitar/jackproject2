@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.smartaccess.mapper.RefreshTokenMapper">
+
+    <resultMap id="BaseResultMap" type="com.smartaccess.model.mysql.RefreshToken">
+        <id column="id" property="id"/>
+        <result column="user_id" property="userId"/>
+        <result column="token" property="token"/>
+        <result column="expires_at" property="expiresAt"/>
+        <result column="created_at" property="createdAt"/>
+        <result column="revoked" property="revoked"/>
+    </resultMap>
+
+    <select id="selectByToken" resultMap="BaseResultMap">
+        SELECT * FROM refresh_tokens WHERE token = #{token}
+    </select>
+
+    <select id="selectByUserId" resultMap="BaseResultMap">
+        SELECT * FROM refresh_tokens
+        WHERE user_id = #{userId} AND revoked = false
+        ORDER BY created_at DESC
+        LIMIT 1
+    </select>
+
+    <insert id="insert">
+        INSERT INTO refresh_tokens (user_id, token, expires_at, created_at, revoked)
+        VALUES (#{userId}, #{token}, #{expiresAt}, #{createdAt}, #{revoked})
+    </insert>
+
+    <update id="revokeToken">
+        UPDATE refresh_tokens SET revoked = true WHERE token = #{token}
+    </update>
+
+    <update id="revokeAllByUserId">
+        UPDATE refresh_tokens SET revoked = true WHERE user_id = #{userId}
+    </update>
+
+    <delete id="deleteExpiredTokens">
+        DELETE FROM refresh_tokens WHERE expires_at &lt; NOW()
+    </delete>
+
+</mapper>
