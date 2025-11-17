@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>門禁管理系統</title>
+    <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+    <!-- 登入頁面 -->
+    <div id="loginPage" class="page active">
+        <div class="login-container">
+            <div class="login-box">
+                <h1>🚪 門禁管理系統</h1>
+                <p class="subtitle">Access Control Management System</p>
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="username">使用者名稱</label>
+                        <input type="text" id="username" name="username" required autocomplete="username">
+                    </div>
+                    <div class="form-group">
+                        <label for="password">密碼</label>
+                        <input type="password" id="password" name="password" required autocomplete="current-password">
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">登入</button>
+                </form>
+                <div id="loginError" class="error-message"></div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 主控制台 -->
+    <div id="dashboardPage" class="page">
+        <!-- 導覽列 -->
+        <nav class="navbar">
+            <div class="navbar-brand">
+                <span class="logo">🚪</span>
+                <span class="title">門禁管理系統</span>
+            </div>
+            <div class="navbar-menu">
+                <a href="#" class="nav-link active" data-page="dashboard">
+                    <span class="icon">📊</span> 儀表板
+                </a>
+                <a href="#" class="nav-link" data-page="personnel">
+                    <span class="icon">👥</span> 人員管理
+                </a>
+                <a href="#" class="nav-link" data-page="accessPoints">
+                    <span class="icon">🚪</span> 門禁點
+                </a>
+                <a href="#" class="nav-link" data-page="permissions">
+                    <span class="icon">🔑</span> 權限管理
+                </a>
+                <a href="#" class="nav-link" data-page="logs">
+                    <span class="icon">📝</span> 訪問記錄
+                </a>
+            </div>
+            <div class="navbar-user">
+                <span id="currentUser">使用者</span>
+                <button id="logoutBtn" class="btn btn-sm">登出</button>
+            </div>
+        </nav>
+
+        <!-- 內容區域 -->
+        <div class="main-content">
+            <!-- 儀表板 -->
+            <div id="dashboardContent" class="content-section active">
+                <h2>儀表板</h2>
+                <div class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-icon">✅</div>
+                        <div class="stat-info">
+                            <div class="stat-label">今日通行</div>
+                            <div class="stat-value" id="todayGranted">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">❌</div>
+                        <div class="stat-info">
+                            <div class="stat-label">今日拒絕</div>
+                            <div class="stat-value" id="todayDenied">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">👥</div>
+                        <div class="stat-info">
+                            <div class="stat-label">總人員數</div>
+                            <div class="stat-value" id="totalPersonnel">-</div>
+                        </div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-icon">🚪</div>
+                        <div class="stat-info">
+                            <div class="stat-label">門禁點數</div>
+                            <div class="stat-value" id="totalAccessPoints">-</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="section">
+                    <h3>熱門門禁點（本週）</h3>
+                    <table id="topAccessPointsTable" class="data-table">
+                        <thead>
+                            <tr>
+                                <th>門禁點名稱</th>
+                                <th>位置</th>
+                                <th>通行次數</th>
+                            </tr>
+                        </thead>
+                        <tbody></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 人員管理 -->
+            <div id="personnelContent" class="content-section">
+                <div class="section-header">
+                    <h2>人員管理</h2>
+                    <button class="btn btn-primary" id="addPersonnelBtn">➕ 新增人員</button>
+                </div>
+                <div class="search-bar">
+                    <input type="text" id="personnelSearch" placeholder="搜尋姓名、卡號或部門...">
+                </div>
+                <table id="personnelTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>卡號</th>
+                            <th>姓名</th>
+                            <th>部門</th>
+                            <th>職位</th>
+                            <th>狀態</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 門禁點管理 -->
+            <div id="accessPointsContent" class="content-section">
+                <div class="section-header">
+                    <h2>門禁點管理</h2>
+                    <button class="btn btn-primary" id="addAccessPointBtn">➕ 新增門禁點</button>
+                </div>
+                <table id="accessPointsTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>名稱</th>
+                            <th>位置</th>
+                            <th>設備ID</th>
+                            <th>狀態</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 權限管理 -->
+            <div id="permissionsContent" class="content-section">
+                <div class="section-header">
+                    <h2>權限管理</h2>
+                    <button class="btn btn-primary" id="addPermissionBtn">➕ 授予權限</button>
+                </div>
+                <table id="permissionsTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>人員</th>
+                            <th>卡號</th>
+                            <th>門禁點</th>
+                            <th>有效期</th>
+                            <th>操作</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+
+            <!-- 訪問記錄 -->
+            <div id="logsContent" class="content-section">
+                <h2>訪問記錄</h2>
+                <div class="filter-bar">
+                    <input type="date" id="logStartDate">
+                    <input type="date" id="logEndDate">
+                    <select id="logResult">
+                        <option value="">全部結果</option>
+                        <option value="granted">通行</option>
+                        <option value="denied">拒絕</option>
+                    </select>
+                    <button class="btn" id="filterLogsBtn">篩選</button>
+                </div>
+                <table id="logsTable" class="data-table">
+                    <thead>
+                        <tr>
+                            <th>時間</th>
+                            <th>人員</th>
+                            <th>卡號</th>
+                            <th>門禁點</th>
+                            <th>結果</th>
+                            <th>原因</th>
+                        </tr>
+                    </thead>
+                    <tbody></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模態框容器 -->
+    <div id="modalContainer"></div>
+
+    <!-- JavaScript -->
+    <script src="js/api.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/personnel.js"></script>
+    <script src="js/accessPoints.js"></script>
+    <script src="js/permissions.js"></script>
+    <script src="js/logs.js"></script>
+    <script src="js/app.js"></script>
+</body>
+</html>

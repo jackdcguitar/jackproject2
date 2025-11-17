@@ -1,0 +1,28 @@
+# 依賴套件
+node_modules/
+package-lock.json
+
+# 環境變數
+.env
+
+# 資料庫
+database/*.db
+database/*.db-journal
+
+# 日誌檔案
+logs/
+*.log
+
+# 作業系統
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# 測試覆蓋率
+coverage/
+.nyc_output/
